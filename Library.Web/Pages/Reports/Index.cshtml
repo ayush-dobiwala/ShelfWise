@@ -1,0 +1,81 @@
+@page
+@model Library.Web.Pages.Reports.IndexModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Reports</h1>
+    <p class="page-lead">Operational snapshots from the live database.</p>
+</header>
+
+<div class="panel">
+    <h2 class="panel-title">Overdue loans</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Due</th>
+                <th>Days overdue</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var row in Model.OverdueLoans)
+        {
+            <tr class="is-overdue">
+                <td><strong>@row.BookTitle</strong></td>
+                <td>@row.MemberName</td>
+                <td>@row.DueDate.ToString("MMM d, yyyy")</td>
+                <td>@row.DaysOverdue</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2 class="panel-title">Most borrowed</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Times borrowed</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var row in Model.MostBorrowed)
+        {
+            <tr>
+                <td><strong>@row.BookTitle</strong></td>
+                <td>@row.Author</td>
+                <td>@row.TimesBorrowed</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2 class="panel-title">Fines by member</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Email</th>
+                <th>Total fines</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var row in Model.FinesPerMember)
+        {
+            <tr>
+                <td><strong>@row.MemberName</strong></td>
+                <td>@row.Email</td>
+                <td>@row.TotalFines.ToString("C")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

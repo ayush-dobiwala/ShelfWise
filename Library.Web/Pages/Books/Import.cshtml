@@ -1,0 +1,45 @@
+@page
+@model Library.Web.Pages.Books.ImportModel
+@{
+    ViewData["Title"] = "Import books";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Import books</h1>
+    <p class="page-lead">
+        Upload a CSV with columns <code>Title,Author,ISBN,CopiesTotal</code>.
+        Each row is validated; invalid rows are listed and skipped.
+    </p>
+</header>
+
+<div class="panel" style="max-width: 40rem;">
+    <form method="post" enctype="multipart/form-data" class="mb-3">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3">
+            <label class="form-label" for="CsvFile">CSV file</label>
+            <input class="form-control" type="file" asp-for="CsvFile" accept=".csv,text/csv" />
+        </div>
+        <button type="submit" class="btn btn-primary">Import</button>
+        <a asp-page="./Index" class="btn btn-link">Back to catalog</a>
+    </form>
+
+    @if (Model.Result is not null)
+    {
+        <div class="status-banner">
+            Imported <strong>@Model.Result.ImportedCount</strong> book(s).
+        </div>
+
+        @if (Model.Result.Errors.Count > 0)
+        {
+            <div class="alert alert-warning">
+                <strong>Row issues</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach (var error in Model.Result.Errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+    }
+</div>

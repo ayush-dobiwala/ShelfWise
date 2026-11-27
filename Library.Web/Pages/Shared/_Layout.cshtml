@@ -1,0 +1,72 @@
+﻿@using Library.Web.Data
+@{
+    var pagePath = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var isHome = string.Equals(pagePath, "/Index", StringComparison.OrdinalIgnoreCase);
+    var guestHome = isHome && User.Identity?.IsAuthenticated != true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Shelfwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+    <header class="site-header">
+        <div class="container site-nav">
+            <a class="brand-link" asp-area="" asp-page="/Index">
+                <span class="brand-mark">Shelf<span>wise</span></span>
+            </a>
+
+            <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>
+                <span class="nav-toggle-bars"></span>
+            </button>
+
+            <div class="nav-collapse" data-nav-panel>
+                <ul class="nav-links">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li><a asp-area="" asp-page="/Index">Dashboard</a></li>
+                        <li><a asp-area="" asp-page="/Books/Index">Catalog</a></li>
+                        <li><a asp-area="" asp-page="/Loans/MyLoans">My loans</a></li>
+
+                        @if (User.IsInRole(AppRoles.Librarian))
+                        {
+                            <li><a asp-area="" asp-page="/Members/Index">Members</a></li>
+                            <li><a asp-area="" asp-page="/Loans/Desk">Loan desk</a></li>
+                            <li><a asp-area="" asp-page="/Loans/Overdue">Overdue</a></li>
+                            <li><a asp-area="" asp-page="/Reports/Index">Reports</a></li>
+                        }
+                    }
+                </ul>
+
+                <partial name="_LoginPartial" />
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main @(guestHome ? "app-main--flush" : "")">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>Shelfwise</span>
+        </div>
+    </footer>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

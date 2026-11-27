@@ -1,0 +1,45 @@
+@page "{id:int}"
+@model Library.Web.Pages.Books.EditModel
+@{
+    ViewData["Title"] = "Edit book";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Edit book</h1>
+    <p class="page-lead">Update catalog details and copy counts.</p>
+</header>
+
+<div class="panel" style="max-width: 36rem;">
+    <form method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="Book.Id" />
+
+        <div class="mb-3">
+            <label asp-for="Book.Title" class="form-label"></label>
+            <input asp-for="Book.Title" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Book.Author" class="form-label"></label>
+            <input asp-for="Book.Author" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Book.ISBN" class="form-label"></label>
+            <input asp-for="Book.ISBN" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Book.CopiesTotal" class="form-label">Total copies</label>
+            <input asp-for="Book.CopiesTotal" class="form-control" />
+        </div>
+        <div class="mb-4">
+            <label asp-for="Book.CopiesAvailable" class="form-label">Available copies</label>
+            <input asp-for="Book.CopiesAvailable" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a asp-page="./Index" class="btn btn-link">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

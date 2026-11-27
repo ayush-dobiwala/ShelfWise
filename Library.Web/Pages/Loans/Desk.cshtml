@@ -1,0 +1,73 @@
+@page
+@model Library.Web.Pages.Loans.DeskModel
+@{
+    ViewData["Title"] = "Loan desk";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Loan desk</h1>
+    <p class="page-lead">Check out titles and process returns. Due dates and late fees follow business rules.</p>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="status-banner">@Model.StatusMessage</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel h-100">
+            <h2 class="panel-title">Check out</h2>
+            <form method="post" asp-page-handler="Checkout">
+                <div class="mb-3">
+                    <label class="form-label">Book</label>
+                    <select class="form-select" asp-for="SelectedBookId" asp-items="Model.BookOptions"></select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Member</label>
+                    <select class="form-select" asp-for="SelectedMemberId" asp-items="Model.MemberOptions"></select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Check out</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel">
+            <h2 class="panel-title">Open loans</h2>
+            @if (Model.OpenLoans.Count == 0)
+            {
+                <div class="empty-state">Nothing is currently checked out.</div>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Due</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var loan in Model.OpenLoans)
+                    {
+                        var overdue = loan.DueDate.Date < DateTime.Today;
+                        <tr class="@(overdue ? "is-overdue" : "")">
+                            <td><strong>@loan.Book?.Title</strong></td>
+                            <td>@loan.Member?.Name</td>
+                            <td>@loan.DueDate.ToString("MMM d, yyyy")</td>
+                            <td class="text-end">
+                                <form method="post" asp-page-handler="Return" asp-route-loanId="@loan.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Return</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

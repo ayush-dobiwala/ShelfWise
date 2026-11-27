@@ -1,0 +1,46 @@
+@page
+@model Library.Web.Pages.Loans.MyLoansModel
+@{
+    ViewData["Title"] = "My loans";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">@Model.Heading</h1>
+    <p class="page-lead">Checkout history, due dates, and any assessed fines.</p>
+</header>
+
+<div class="panel">
+@if (Model.Loans.Count == 0)
+{
+    <div class="empty-state">No loans to show yet.</div>
+}
+else
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Checked out</th>
+                <th>Due</th>
+                <th>Returned</th>
+                <th>Fine</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var loan in Model.Loans)
+        {
+            var overdue = loan.ReturnDate is null && loan.DueDate.Date < DateTime.Today;
+            <tr class="@(overdue ? "is-overdue" : "")">
+                <td><strong>@loan.Book?.Title</strong></td>
+                <td>@loan.Member?.Name</td>
+                <td>@loan.CheckoutDate.ToString("MMM d, yyyy")</td>
+                <td>@loan.DueDate.ToString("MMM d, yyyy")</td>
+                <td>@(loan.ReturnDate?.ToString("MMM d, yyyy") ?? "—")</td>
+                <td>@(loan.Fine is null ? "—" : loan.Fine.Amount.ToString("C"))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+</div>

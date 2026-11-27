@@ -1,0 +1,32 @@
+@page
+@model Library.Web.Pages.Members.CreateModel
+@{
+    ViewData["Title"] = "Add member";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Add member</h1>
+    <p class="page-lead">Create a borrower record for circulation.</p>
+</header>
+
+<div class="panel" style="max-width: 32rem;">
+    <form method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Member.Name" class="form-label"></label>
+            <input asp-for="Member.Name" class="form-control" />
+        </div>
+        <div class="mb-4">
+            <label asp-for="Member.Email" class="form-label"></label>
+            <input asp-for="Member.Email" class="form-control" type="email" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save member</button>
+        <a asp-page="./Index" class="btn btn-link">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

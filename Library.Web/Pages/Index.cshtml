@@ -1,0 +1,119 @@
+﻿@page
+@model IndexModel
+@using Library.Web.Data
+@{
+    ViewData["Title"] = User.Identity?.IsAuthenticated == true ? "Dashboard" : "Home";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isLibrarian = User.IsInRole(AppRoles.Librarian);
+}
+
+@if (!signedIn)
+{
+    <section class="home-hero" aria-label="Welcome">
+        <div class="home-hero__media" aria-hidden="true"></div>
+        <div class="home-hero__content">
+            <h1 class="brand-hero">Shelf<span>wise</span></h1>
+            <p>Find books, manage loans, and keep the shelves moving — sign in to get started.</p>
+            <div class="hero-actions">
+                <a class="btn-hero" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+                <a class="btn-hero-ghost" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container" style="padding-top: 0;">
+        <section class="auth-choice panel">
+            <div class="auth-choice__col">
+                <h2 class="panel-title">Returning?</h2>
+                <p class="page-lead">Already have an account — jump back into your dashboard.</p>
+                <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+            </div>
+            <div class="auth-choice__divider" aria-hidden="true"></div>
+            <div class="auth-choice__col">
+                <h2 class="panel-title">New here?</h2>
+                <p class="page-lead">Create a member account to search the catalog and track loans.</p>
+                <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
+            </div>
+        </section>
+    </div>
+}
+else
+{
+    <header class="mb-2" style="animation: rise-in 500ms ease both;">
+        <h1 class="page-title">@(isLibrarian ? "Librarian dashboard" : "Member dashboard")</h1>
+        <p class="page-lead">
+            @(isLibrarian
+                ? "Catalog, circulate, and keep an eye on overdue loans."
+                : "Browse the catalog and check on what you’ve borrowed.")
+        </p>
+    </header>
+
+    <div class="dash-grid">
+        <div class="stat">
+            <span class="stat-label">Titles in catalog</span>
+            <span class="stat-value">@Model.BookCount</span>
+        </div>
+        @if (isLibrarian)
+        {
+            <div class="stat">
+                <span class="stat-label">Members</span>
+                <span class="stat-value">@Model.MemberCount</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Open / overdue</span>
+                <span class="stat-value">@Model.OpenLoanCount <span style="font-size:1rem;color:var(--ink-soft);">/ @Model.OverdueCount</span></span>
+            </div>
+        }
+        else
+        {
+            <div class="stat">
+                <span class="stat-label">Your open loans</span>
+                <span class="stat-value">@Model.OpenLoanCount</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Your overdue</span>
+                <span class="stat-value">@Model.OverdueCount</span>
+            </div>
+        }
+    </div>
+
+    <div class="quick-actions">
+        <a class="btn btn-primary" asp-page="/Books/Index">Browse catalog</a>
+        <a class="btn btn-outline-secondary" asp-page="/Loans/MyLoans">View loans</a>
+        @if (isLibrarian)
+        {
+            <a class="btn btn-outline-secondary" asp-page="/Loans/Desk">Open loan desk</a>
+            <a class="btn btn-outline-secondary" asp-page="/Reports/Index">Reports</a>
+        }
+    </div>
+
+    <div class="panel">
+        <div class="section-head">
+            <h2>From the catalog</h2>
+            <a asp-page="/Books/Index">View all</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Availability</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var book in Model.RecentBooks)
+            {
+                <tr>
+                    <td>@book.Title</td>
+                    <td>@book.Author</td>
+                    <td>
+                        <span class="badge-avail @(book.CopiesAvailable == 0 ? "low" : "")">
+                            @book.CopiesAvailable / @book.CopiesTotal
+                        </span>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

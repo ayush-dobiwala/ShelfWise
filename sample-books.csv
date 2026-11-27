@@ -1,0 +1,6 @@
+Title,Author,ISBN,CopiesTotal
+Dune,Frank Herbert,9780441172719,2
+The Catcher in the Rye,J.D. Salinger,9780316769488,3
+Bad ISBN Book,Someone,12345,1
+,Missing Title Author,9780141439518,1
+Negative Copies,Test Author,9780743273565,-2

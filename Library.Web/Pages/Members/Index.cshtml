@@ -1,0 +1,36 @@
+@page
+@model Library.Web.Pages.Members.IndexModel
+@{
+    ViewData["Title"] = "Members";
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Members</h1>
+    <p class="page-lead">People who can borrow from the collection.</p>
+</header>
+
+<div class="toolbar">
+    <a class="btn btn-primary" asp-page="Create">Add member</a>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Account</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var member in Model.Members)
+        {
+            <tr>
+                <td><strong>@member.Name</strong></td>
+                <td>@member.Email</td>
+                <td>@(string.IsNullOrEmpty(member.IdentityUserId) ? "Record only" : "Signed-in access")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

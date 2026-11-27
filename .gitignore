@@ -1,0 +1,24 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+## SQLite runtime files
+*.db
+*.db-shm
+*.db-wal
+
+## OS / IDE
+.DS_Store
+.idea/
+*.swp
+*~
+
+## Test / coverage
+TestResults/
+coverage*
+*.trx

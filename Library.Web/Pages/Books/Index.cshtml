@@ -1,0 +1,68 @@
+@page
+@model Library.Web.Pages.Books.IndexModel
+@using Library.Web.Data
+@{
+    ViewData["Title"] = "Catalog";
+    var isLibrarian = User.IsInRole(AppRoles.Librarian);
+}
+
+<header class="mb-3">
+    <h1 class="page-title">Catalog</h1>
+    <p class="page-lead">Search by title, author, or ISBN.</p>
+</header>
+
+<form method="get" class="toolbar">
+    <div class="search-grow">
+        <input class="form-control" asp-for="Search" placeholder="Search the collection…" />
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a class="btn btn-outline-secondary" asp-page="./Index">Clear</a>
+    @if (isLibrarian)
+    {
+        <a class="btn btn-success" asp-page="Create">Add book</a>
+        <a class="btn btn-outline-secondary" asp-page="Import">Import CSV</a>
+    }
+</form>
+
+<div class="panel">
+@if (Model.Books.Count == 0)
+{
+    <div class="empty-state">No titles matched that search.</div>
+}
+else
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Available</th>
+                @if (isLibrarian)
+                {
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var book in Model.Books)
+        {
+            <tr>
+                <td><strong>@book.Title</strong></td>
+                <td>@book.Author</td>
+                <td class="isbn">@book.ISBN</td>
+                <td>
+                    <span class="badge-avail @(book.CopiesAvailable == 0 ? "low" : "")">
+                        @book.CopiesAvailable / @book.CopiesTotal
+                    </span>
+                </td>
+                @if (isLibrarian)
+                {
+                    <td><a asp-page="Edit" asp-route-id="@book.Id">Edit</a></td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+</div>

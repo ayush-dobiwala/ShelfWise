@@ -1,0 +1,28 @@
+@using Library.Web.Data
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+<div class="nav-auth">
+@if (SignInManager.IsSignedIn(User))
+{
+    <div class="user-menu">
+        @if (User.IsInRole(AppRoles.Librarian))
+        {
+            <span class="role-chip">Librarian</span>
+        }
+        else if (User.IsInRole(AppRoles.Member))
+        {
+            <span class="role-chip">Member</span>
+        }
+        <span class="nav-user" title="@User.Identity?.Name">@User.Identity?.Name</span>
+        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
+        </form>
+    </div>
+}
+else
+{
+    <a class="btn btn-outline-secondary btn-sm" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
+    <a class="btn btn-primary btn-sm" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+}
+</div>
