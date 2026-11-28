@@ -2,6 +2,7 @@
 <suite name="Shelfwise UI Suite" verbose="1">
     <test name="Auth and role flows">
         <classes>
+            <class name="com.shelfwise.selenium.tests.MemberSignupTest"/>
             <class name="com.shelfwise.selenium.tests.MemberLoginTest"/>
             <class name="com.shelfwise.selenium.tests.LibrarianLoginTest"/>
             <class name="com.shelfwise.selenium.tests.InvalidLoginTest"/>
