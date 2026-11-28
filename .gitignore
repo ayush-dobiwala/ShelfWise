@@ -22,3 +22,10 @@ obj/
 TestResults/
 coverage*
 *.trx
+
+## Selenium
+Shelfwise.Selenium/target/
+reports/*.html
+
+## IDE
+.vscode/

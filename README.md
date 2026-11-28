@@ -76,6 +76,17 @@ Covers:
 - Overdue list; reports (overdue, most borrowed, fines per member)
 - Role checks: members stay on catalog + their loans
 
+## UI automation (Selenium)
+
+See **`Shelfwise.Selenium/`** — Java + Selenium + TestNG with an object map, page objects, and HTML reports under `reports/` (steps + embedded screenshot).
+
+```bash
+dotnet run --project Library.Web          # terminal 1
+cd Shelfwise.Selenium && mvn clean test   # terminal 2 — Chrome opens
+open ../reports                           # open the generated .html files
+```
+
 ## CI
 
 GitHub Actions builds the solution and runs `dotnet test` on every push and pull request (see `.github/workflows/ci.yml`).
+

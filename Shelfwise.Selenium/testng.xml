@@ -1,0 +1,22 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Shelfwise UI Suite" verbose="1">
+    <test name="Auth and role flows">
+        <classes>
+            <class name="com.shelfwise.selenium.tests.MemberLoginTest"/>
+            <class name="com.shelfwise.selenium.tests.LibrarianLoginTest"/>
+            <class name="com.shelfwise.selenium.tests.InvalidLoginTest"/>
+        </classes>
+    </test>
+    <test name="Member catalog and loans">
+        <classes>
+            <class name="com.shelfwise.selenium.tests.MemberCatalogSearchTest"/>
+            <class name="com.shelfwise.selenium.tests.MemberMyLoansTest"/>
+        </classes>
+    </test>
+    <test name="Librarian desk and reports">
+        <classes>
+            <class name="com.shelfwise.selenium.tests.LibrarianCheckoutTest"/>
+            <class name="com.shelfwise.selenium.tests.LibrarianReportsNavTest"/>
+        </classes>
+    </test>
+</suite>
