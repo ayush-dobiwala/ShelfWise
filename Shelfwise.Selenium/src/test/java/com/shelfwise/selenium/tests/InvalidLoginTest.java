@@ -23,7 +23,7 @@ public class InvalidLoginTest extends BaseTest {
     public void badPasswordShowsError() {
         LoginPage login = new LoginPage(driver, report).open();
         login.enterEmail(Config.memberEmail());
-        login.enterPassword("WrongPassword999");
+        login.enterPassword("WrongPassword");
         login.submit();
 
         WaitUtils.visible(driver, ObjectMap.LOGIN_EMAIL);

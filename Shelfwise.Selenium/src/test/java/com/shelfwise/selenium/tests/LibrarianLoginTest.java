@@ -26,7 +26,7 @@ public class LibrarianLoginTest extends BaseTest {
 
         Assert.assertTrue(dash.titleText().toLowerCase().contains("librarian"),
                 "Expected librarian dashboard title");
-        Assert.assertEquals(dash.roleChip(), "Librarian");
+        Assert.assertEquals(dash.roleChip(), "LIBRARIAN");
         Assert.assertTrue(dash.hasLoanDeskLink(), "Librarian should see Loan desk link");
     }
 }

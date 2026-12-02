@@ -12,13 +12,25 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * One polished HTML file per test under /reports.
- * Steps listed in a table; final screenshot embedded as base64 (no image folder).
+ * 12-hour date/time on the report; index.html lists runs with newest on top.
  */
 public class HtmlReporter {
+
+    // e.g. Nov 30, 2026 6:53:45 PM
+    private static final DateTimeFormatter DISPLAY_TIME =
+            DateTimeFormatter.ofPattern("MMM d, yyyy h:mm:ss a", Locale.US);
+
+    // filename stamp so files sort by time; still readable
+    // e.g. 2026-11-30_06-53-45-PM
+    private static final DateTimeFormatter FILE_STAMP =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd_hh-mm-ss-a", Locale.US);
 
     private final String testName;
     private final String description;
@@ -64,21 +76,26 @@ public class HtmlReporter {
         try {
             Path dir = Config.reportsDir();
             Files.createDirectories(dir);
-            String stamp = startedAt.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+
+            LocalDateTime endedAt = LocalDateTime.now();
+            String stamp = startedAt.format(FILE_STAMP).replace(' ', '-');
             String safeName = testName.replaceAll("[^a-zA-Z0-9-_]", "_");
-            Path file = dir.resolve(safeName + "_" + stamp + ".html");
-            Files.writeString(file, buildHtml(), StandardCharsets.UTF_8);
+            // time first → easy to scan; newest still easiest via index.html
+            Path file = dir.resolve(stamp + "__" + safeName + ".html");
+            Files.writeString(file, buildHtml(endedAt), StandardCharsets.UTF_8);
+
+            writeIndex(dir);
             return file;
         } catch (Exception e) {
             throw new RuntimeException("Failed to write HTML report", e);
         }
     }
 
-    private String buildHtml() {
+    private String buildHtml(LocalDateTime endedAt) {
         String status = passed ? "PASS" : "FAIL";
         String statusColor = passed ? "rgba(31,111,102,.95)" : "rgba(155,59,59,.95)";
-        String ended = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String started = startedAt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String started = startedAt.format(DISPLAY_TIME);
+        String ended = endedAt.format(DISPLAY_TIME);
 
         StringBuilder rows = new StringBuilder();
         int n = 1;
@@ -151,6 +168,7 @@ public class HtmlReporter {
                     img { width:100%%; border-radius:12px; border:1px solid var(--line); display:block; }
                     .muted { color:#3a4a55; margin-top:0; }
                     footer { margin-top:1.5rem; color:#3a4a55; font-size:.85rem; }
+                    a.back { color:#9ad4cc; }
                   </style>
                 </head>
                 <body>
@@ -164,6 +182,7 @@ public class HtmlReporter {
                         <span class="pill">Finished %s</span>
                         <span class="pill">Steps %d</span>
                       </div>
+                      <p style="margin:.9rem 0 0;"><a class="back" href="index.html">← All runs (newest on top)</a></p>
                     </header>
                     %s
                     <section class="card">
@@ -178,7 +197,7 @@ public class HtmlReporter {
                     <section class="card">
                       %s
                     </section>
-                    <footer>Shelfwise Selenium · single HTML file with embedded screenshot</footer>
+                    <footer>Shelfwise Selenium · 12-hour date/time · screenshot embedded in this file</footer>
                   </div>
                 </body>
                 </html>
@@ -191,6 +210,128 @@ public class HtmlReporter {
                 rows,
                 shot
         );
+    }
+
+    /** Rebuild index.html — newest report first so the run you just did is on top. */
+    private static void writeIndex(Path dir) throws Exception {
+        List<Path> reports;
+        try (Stream<Path> stream = Files.list(dir)) {
+            reports = stream
+                    .filter(p -> {
+                        String name = p.getFileName().toString();
+                        return name.endsWith(".html") && !name.equals("index.html");
+                    })
+                    .sorted(Comparator.comparingLong((Path p) -> p.toFile().lastModified()).reversed())
+                    .toList();
+        }
+
+        String generated = LocalDateTime.now().format(DISPLAY_TIME);
+        StringBuilder rows = new StringBuilder();
+        int rank = 1;
+        for (Path p : reports) {
+            String fileName = p.getFileName().toString();
+            String status = guessStatus(p);
+            String statusClass = "PASS".equals(status) ? "ok" : ("FAIL".equals(status) ? "bad" : "");
+            String when = LocalDateTime.ofInstant(
+                            java.time.Instant.ofEpochMilli(p.toFile().lastModified()),
+                            java.time.ZoneId.systemDefault())
+                    .format(DISPLAY_TIME);
+            String label = humanLabel(fileName);
+            String newest = rank == 1 ? " <span class=\"new\">JUST NOW / NEWEST</span>" : "";
+
+            rows.append("<tr>")
+                    .append("<td>").append(rank++).append("</td>")
+                    .append("<td><a href=\"").append(esc(fileName)).append("\">")
+                    .append(esc(label)).append("</a>").append(newest).append("</td>")
+                    .append("<td>").append(esc(when)).append("</td>")
+                    .append("<td><span class=\"badge ").append(statusClass).append("\">")
+                    .append(esc(status.isEmpty() ? "—" : status)).append("</span></td>")
+                    .append("</tr>\n");
+        }
+
+        if (reports.isEmpty()) {
+            rows.append("<tr><td colspan=\"4\">No reports yet. Run a test first.</td></tr>\n");
+        }
+
+        String html = """
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                  <meta charset="utf-8"/>
+                  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                  <title>Shelfwise Selenium — All runs</title>
+                  <style>
+                    :root { --ink:#14222b; --mist:#eef3f6; --ok:#1f6f66; --bad:#9b3b3b; --line:rgba(20,34,43,.12); }
+                    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink);
+                           background:linear-gradient(180deg,var(--mist),#f7fafb); }
+                    .wrap { max-width:960px; margin:0 auto; padding:2rem 1.25rem 3rem; }
+                    .hero { background:#14222b; color:#fff; border-radius:16px; padding:1.5rem 1.6rem; margin-bottom:1.25rem; }
+                    .hero h1 { margin:0 0 .35rem; font-size:1.6rem; }
+                    .hero p { margin:0; opacity:.85; }
+                    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.2rem;
+                            box-shadow:0 12px 30px rgba(20,34,43,.06); }
+                    table { width:100%%; border-collapse:collapse; }
+                    th,td { text-align:left; padding:.75rem .55rem; border-bottom:1px solid var(--line); }
+                    th { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:#3a4a55; }
+                    a { color:var(--ok); font-weight:600; text-decoration:none; }
+                    a:hover { text-decoration:underline; }
+                    .badge { display:inline-block; font-size:.72rem; font-weight:700; padding:.2rem .5rem; border-radius:6px; }
+                    .badge.ok { background:#d7ebe8; color:var(--ok); }
+                    .badge.bad { background:#f3d6d6; color:var(--bad); }
+                    .new { margin-left:.4rem; font-size:.7rem; font-weight:700; color:#9a7b4f;
+                           background:rgba(154,123,79,.15); padding:.15rem .45rem; border-radius:6px; }
+                    .muted { color:#3a4a55; font-size:.9rem; }
+                  </style>
+                </head>
+                <body>
+                  <div class="wrap">
+                    <header class="hero">
+                      <h1>All Selenium runs</h1>
+                      <p>Newest on top · times in 12-hour format · updated %s</p>
+                    </header>
+                    <section class="card">
+                      <p class="muted">Open the top row for the test you just ran.</p>
+                      <table>
+                        <thead>
+                          <tr><th>#</th><th>Test</th><th>When</th><th>Result</th></tr>
+                        </thead>
+                        <tbody>
+                        %s
+                        </tbody>
+                      </table>
+                    </section>
+                  </div>
+                </body>
+                </html>
+                """.formatted(esc(generated), rows);
+
+        Files.writeString(dir.resolve("index.html"), html, StandardCharsets.UTF_8);
+    }
+
+    private static String humanLabel(String fileName) {
+        // 2026-11-30_06-53-45-PM__memberCanSignUpAndCreateAccount.html
+        String base = fileName.replace(".html", "");
+        int sep = base.indexOf("__");
+        if (sep > 0 && sep < base.length() - 2) {
+            return base.substring(sep + 2);
+        }
+        // older naming: memberCanSignUp_20261128-134450.html
+        return base.replaceAll("_\\d{8}-\\d{6}$", "");
+    }
+
+    private static String guessStatus(Path report) {
+        try {
+            String text = Files.readString(report);
+            if (text.contains(">FAIL<") || text.contains("— FAIL")) {
+                return "FAIL";
+            }
+            if (text.contains(">PASS<") || text.contains("— PASS")) {
+                return "PASS";
+            }
+        } catch (Exception ignored) {
+            // leave blank
+        }
+        return "";
     }
 
     private static String esc(String raw) {

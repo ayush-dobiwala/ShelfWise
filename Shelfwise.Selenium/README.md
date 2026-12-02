@@ -30,17 +30,22 @@ mvn clean test -DbaseUrl=http://localhost:5082
 
 ## Reports
 
-After each test, an HTML file is written to:
+After each test:
 
 ```text
-../reports/<TestName>_yyyyMMdd-HHmmss.html
+../reports/index.html                                      ← open this (newest run on top)
+../reports/2026-11-30_06-53-45-PM__memberCanSignUp....html ← individual run
 ```
 
-Open that file in a browser. You get:
+Times use **12-hour format** (e.g. `Nov 30, 2026 6:53:45 PM`).
 
-- Pass/Fail banner and timing
-- Step-by-step table (what clicked / typed)
+Each report has:
+
+- Pass/Fail + started/finished time
+- Step-by-step table
 - **Final screenshot embedded in the HTML** (no separate screenshot folder)
+
+Tip: always open `reports/index.html` — the top row is the test you just ran.
 
 ## Layout
 
